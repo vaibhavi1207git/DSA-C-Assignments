@@ -1,0 +1,229 @@
+#include <stdio.h>
+#include <string.h>
+
+struct Person
+{
+    char name[50];
+    char email[50];
+    char mobile[20];
+};
+
+void createRecord()
+{
+    FILE *fp;
+    struct Person p;
+
+    fp = fopen("person.dat", "ab");
+
+    if (fp == NULL)
+    {
+        printf("File cannot be opened");
+        return;
+    }
+
+    printf("Enter Name: ");
+    scanf(" %49[^\n]", p.name);
+
+    printf("Enter Email: ");
+    scanf("%49s", p.email);
+
+    printf("Enter Mobile Number: ");
+    scanf("%19s", p.mobile);
+
+    fwrite(&p, sizeof(p), 1, fp);
+
+    fclose(fp);
+
+    printf("Record added successfully\n");
+}
+
+void readRecords()
+{
+    FILE *fp;
+    struct Person p;
+    int found = 0;
+
+    fp = fopen("person.dat", "rb");
+
+    if (fp == NULL)
+    {
+        printf("No records found\n");
+        return;
+    }
+
+    while (fread(&p, sizeof(p), 1, fp))
+    {
+        printf("\nName: %s", p.name);
+        printf("\nEmail: %s", p.email);
+        printf("\nMobile: %s\n", p.mobile);
+        found = 1;
+    }
+
+    if (found == 0)
+        printf("No records found\n");
+
+    fclose(fp);
+}
+
+void updateRecord()
+{
+    FILE *fp, *temp;
+    struct Person p;
+    char mobile[20];
+    int found = 0;
+
+    fp = fopen("person.dat", "rb");
+
+    if (fp == NULL)
+    {
+        printf("No records found\n");
+        return;
+    }
+
+    temp = fopen("temp.dat", "wb");
+
+    if (temp == NULL)
+    {
+        fclose(fp);
+        printf("File cannot be opened\n");
+        return;
+    }
+
+    printf("Enter mobile number to update: ");
+    scanf("%19s", mobile);
+
+    while (fread(&p, sizeof(p), 1, fp))
+    {
+        if (strcmp(p.mobile, mobile) == 0 && found == 0)
+        {
+            printf("Enter new Name: ");
+            scanf(" %49[^\n]", p.name);
+
+            printf("Enter new Email: ");
+            scanf("%49s", p.email);
+
+            printf("Enter new Mobile Number: ");
+            scanf("%19s", p.mobile);
+
+            found = 1;
+        }
+
+        fwrite(&p, sizeof(p), 1, temp);
+    }
+
+    fclose(fp);
+    fclose(temp);
+
+    if (found == 1)
+    {
+        remove("person.dat");
+        rename("temp.dat", "person.dat");
+        printf("Record updated successfully\n");
+    }
+    else
+    {
+        remove("temp.dat");
+        printf("Record not found\n");
+    }
+}
+
+void deleteRecord()
+{
+    FILE *fp, *temp;
+    struct Person p;
+    char mobile[20];
+    int found = 0;
+
+    fp = fopen("person.dat", "rb");
+
+    if (fp == NULL)
+    {
+        printf("No records found\n");
+        return;
+    }
+
+    temp = fopen("temp.dat", "wb");
+
+    if (temp == NULL)
+    {
+        fclose(fp);
+        printf("File cannot be opened\n");
+        return;
+    }
+
+    printf("Enter mobile number to delete: ");
+    scanf("%19s", mobile);
+
+    while (fread(&p, sizeof(p), 1, fp))
+    {
+        if (strcmp(p.mobile, mobile) == 0 && found == 0)
+        {
+            found = 1;
+        }
+        else
+        {
+            fwrite(&p, sizeof(p), 1, temp);
+        }
+    }
+
+    fclose(fp);
+    fclose(temp);
+
+    if (found == 1)
+    {
+        remove("person.dat");
+        rename("temp.dat", "person.dat");
+        printf("Record deleted successfully\n");
+    }
+    else
+    {
+        remove("temp.dat");
+        printf("Record not found\n");
+    }
+}
+
+int main()
+{
+    int choice;
+
+    do
+    {
+        printf("\n1. Create Record");
+        printf("\n2. Read Records");
+        printf("\n3. Update Record");
+        printf("\n4. Delete Record");
+        printf("\n5. Exit");
+
+        printf("\nEnter your choice: ");
+        scanf("%d", &choice);
+
+        switch (choice)
+        {
+            case 1:
+                createRecord();
+                break;
+
+            case 2:
+                readRecords();
+                break;
+
+            case 3:
+                updateRecord();
+                break;
+
+            case 4:
+                deleteRecord();
+                break;
+
+            case 5:
+                printf("Exiting program");
+                break;
+
+            default:
+                printf("Invalid choice");
+        }
+
+    } while (choice != 5);
+
+    return 0;
+}

@@ -1,0 +1,127 @@
+
+#include <stdio.h>
+#include <stdlib.h>
+
+#define SIZE 10
+
+struct node
+{
+    int data;
+    struct node *next;
+};
+
+struct node *hashTable[SIZE] = {NULL};
+
+// Hash function
+int hashFunction(int key)
+{
+    return key % SIZE;
+}
+
+// Insert element
+void insert()
+{
+    int key, index;
+
+    printf("Enter key: ");
+    scanf("%d", &key);
+
+    index = hashFunction(key);
+
+    struct node *newnode = (struct node *)malloc(sizeof(struct node));
+
+    newnode->data = key;
+    newnode->next = hashTable[index];
+
+    hashTable[index] = newnode;
+
+    printf("Element inserted successfully\n");
+}
+
+// Display hash table
+void display()
+{
+    int i;
+    struct node *temp;
+
+    for(i = 0; i < SIZE; i++)
+    {
+        printf("\n%d: ", i);
+
+        temp = hashTable[i];
+
+        while(temp != NULL)
+        {
+            printf("%d -> ", temp->data);
+            temp = temp->next;
+        }
+
+        printf("NULL");
+    }
+}
+
+// Search element
+void search()
+{
+    int key, index;
+    struct node *temp;
+
+    printf("Enter key to search: ");
+    scanf("%d", &key);
+
+    index = hashFunction(key);
+
+    temp = hashTable[index];
+
+    while(temp != NULL)
+    {
+        if(temp->data == key)
+        {
+            printf("Element found\n");
+            return;
+        }
+
+        temp = temp->next;
+    }
+
+    printf("Element not found\n");
+}
+
+int main()
+{
+    int choice;
+
+    while(1)
+    {
+        printf("\n\n1. Insert");
+        printf("\n2. Display");
+        printf("\n3. Search");
+        printf("\n4. Exit");
+
+        printf("\nEnter choice: ");
+        scanf("%d", &choice);
+
+        switch(choice)
+        {
+            case 1:
+                insert();
+                break;
+
+            case 2:
+                display();
+                break;
+
+            case 3:
+                search();
+                break;
+
+            case 4:
+                exit(0);
+
+            default:
+                printf("Invalid choice");
+        }
+    }
+
+    return 0;
+}
